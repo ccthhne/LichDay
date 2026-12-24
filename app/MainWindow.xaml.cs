@@ -163,47 +163,20 @@ public partial class MainWindow : Window
         body.Children.Add(new Separator());
         var check=new Button{Content="Kiểm tra cập nhật",Margin=new Thickness(4,8,0,0)};
         body.Children.Add(check);
-        var vault=new TokenVault("LichDay:github.com/ccthhne/LichDay");
-        Add(dialog,body,"Quên token cập nhật trên máy này",()=>{
-            vault.Clear();
-            MessageBox.Show(dialog,"Đã xóa thông tin đăng nhập của Lịch dạy trên máy này.","Lịch dạy");
-        });
         check.Click+=async (_,_)=>{
-            string? token;
-            try{token=vault.Read();}
-            catch(Exception ex){MessageBox.Show(dialog,ex.Message,"Windows Credential Manager");return;}
-            if(string.IsNullOrEmpty(token) && !File.Exists(PrivateFeed.CliPath)){
-                var setup=Dialog("Cập nhật từ GitHub riêng tư",out var panel);
-                setup.Owner=dialog;
-                panel.Children.Add(new TextBlock{TextWrapping=TextWrapping.Wrap,Text="Người được mời: cài GitHub CLI và đăng nhập bằng gh auth login, rồi kiểm tra lại.\n\nChủ kho: có thể dùng token chỉ đọc Contents của ccthhne/LichDay. Không chia sẻ token."});
-                var password=new PasswordBox{Padding=new Thickness(6),MaxLength=1000,Margin=new Thickness(0,8,0,8)};
-                panel.Children.Add(password);
-                var remember=new CheckBox{Content="Lưu trong Windows Credential Manager"};
-                panel.Children.Add(remember);
-                Add(setup,panel,"Kiểm tra",()=>{
-                    token=password.Password.Trim();
-                    password.Clear();
-                    if(!token.StartsWith("github_pat_",StringComparison.Ordinal) || !token.All(c=>char.IsAsciiLetterOrDigit(c)||c=='_'))
-                        throw new InvalidDataException("Hãy dùng fine-grained token chỉ đọc cho kho Lịch dạy.");
-                    if(remember.IsChecked==true)vault.Save(token);
-                    setup.DialogResult=true;
-                },true);
-                if(setup.ShowDialog()!=true)return;
-            }
             bool busy=true;
             System.ComponentModel.CancelEventHandler block=(_,ev)=>ev.Cancel=busy;
             dialog.Closing+=block;
             body.IsEnabled=false;
             try
             {
-                if(await Updates.Check(token,text=>check.Content=text)){
+                if(await Updates.Check(text=>check.Content=text)){
                     busy=false;
                     dialog.Close();
                     Close();
                 }else MessageBox.Show(dialog,"Bạn đang dùng phiên bản mới nhất.","Lịch dạy");
             }
-            catch(Exception ex){MessageBox.Show(dialog,"Không thể cập nhật. Dữ liệu vẫn được giữ nguyên.\n"+ex.Message+
-                "\nNếu token đã hết hạn, chọn Quên token rồi thử lại.","Lịch dạy");}
+            catch(Exception ex){MessageBox.Show(dialog,"Không thể cập nhật. Dữ liệu vẫn được giữ nguyên.\n"+ex.Message,"Lịch dạy");}
             finally{busy=false;dialog.Closing-=block;body.IsEnabled=true;check.Content="Kiểm tra cập nhật";}
         };
         Add(dialog,body,"Mở thư mục dữ liệu",()=>System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(

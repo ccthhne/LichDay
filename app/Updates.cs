@@ -39,9 +39,9 @@ public static class Updates
             FileVersionInfo.GetVersionInfo(Next).FileVersion!=release.Version+".0")
             throw new InvalidDataException("Tệp cập nhật sai phiên bản hoặc bị hỏng.");
     }
-    public static async Task<bool> Check(string? token,Action<string> progress)
+    public static async Task<bool> Check(Action<string> progress)
     {
-        using var feed=new PrivateFeed(token);
+        using var feed=new ReleaseFeed();
         using var limit=new CancellationTokenSource(TimeSpan.FromMinutes(15));
         progress("Đang kiểm tra…");
         var release=await feed.Latest(limit.Token);

@@ -36,24 +36,17 @@ class Checks {
         Check(s.Export()==backup && Store.Portable(portable,path,()=>throw new Exception()).Read().Count==1,"independent and never overwrite");
         Check(Store.Portable(Path.Combine(folder.FullName,"clean"),path,()=>false).Read().Count==0,"decline migration");
         Check(Store.Portable(Path.Combine(folder.FullName,"fresh"),path+".absent",()=>throw new Exception()).Read().Count==0,"new machine");
-        Check(PrivateFeed.Api=="https://api.github.com/repos/ccthhne/LichDay/releases/","fixed GitHub API");
-        Check(PrivateFeed.CliPath==Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),"GitHub CLI","gh.exe"),"trusted CLI path");
-        Check(PrivateFeed.SafeRedirect(new Uri("https://release-assets.githubusercontent.com/foo"))
-            && !PrivateFeed.SafeRedirect(new Uri("https://release-assets.githubusercontent.com.example.org/foo"))
-            && !PrivateFeed.SafeRedirect(new Uri("http://release-assets.githubusercontent.com/foo")),"asset host restriction");
-        var vault=new TokenVault("LichDay-Test-"+Guid.NewGuid());
-        try{
-            vault.Save("dummy-test-value");
-            Check(vault.Read()=="dummy-test-value","Windows credential roundtrip");
-        }finally{vault.Clear();}
-        Check(vault.Read()==null,"forget credential");
+        Check(ReleaseFeed.Api=="https://api.github.com/repos/ccthhne/LichDay/releases/","fixed GitHub API");
+        Check(ReleaseFeed.SafeRedirect(new Uri("https://release-assets.githubusercontent.com/foo"))
+            && !ReleaseFeed.SafeRedirect(new Uri("https://release-assets.githubusercontent.com.example.org/foo"))
+            && !ReleaseFeed.SafeRedirect(new Uri("http://release-assets.githubusercontent.com/foo")),"asset host restriction");
         if(Environment.GetEnvironmentVariable("LICHDAY_RELEASE_TEST")=="1"){
-            using var feed=new PrivateFeed(Console.ReadLine()!);
+            using var feed=new ReleaseFeed();
             var info=feed.Latest(default).GetAwaiter().GetResult();
-            Check(info.Version=="1.2.1","authenticated signed manifest");
+            Check(info.Version==Environment.GetEnvironmentVariable("LICHDAY_EXPECTED_VERSION"),"anonymous signed manifest");
             using var asset=feed.Download(default).GetAwaiter().GetResult();
             using var stream=asset.Content.ReadAsStream();
-            Check(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(stream))==info.Sha256,"authenticated binary hash");
+            Check(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(stream))==info.Sha256,"anonymous binary hash");
         }
         using var signing=System.Security.Cryptography.ECDsa.Create();
         var hash=new string('A',64);
@@ -86,7 +79,7 @@ class Checks {
                     var body=(System.Windows.Controls.StackPanel)dialog.Content;
                     found=((System.Windows.Controls.TextBlock)body.Children[0]).Text.StartsWith(title);
                     if(title=="Phần mềm điểm danh lịch học")
-                        found &= body.Children.OfType<System.Windows.Controls.TextBlock>().Any(t=>t.Text=="Phiên bản: 1.2.1");
+                        found &= body.Children.OfType<System.Windows.Controls.TextBlock>().Any(t=>t.Text=="Phiên bản: 1.2.2");
                     if(save) Click(body.Children.OfType<System.Windows.Controls.StackPanel>().Single().Children
                         .OfType<System.Windows.Controls.Button>().Single(x=>Equals(x.Content,"Lưu buổi")));
                     else dialog.Close();
