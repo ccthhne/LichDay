@@ -1,0 +1,14 @@
+bin/
+obj/
+dist/
+Data/
+Backups/
+*.db*
+*.lnk
+*.zip
+*.pfx
+*.pem
+*.key
+.env*
+.vs/
+*.user

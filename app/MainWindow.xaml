@@ -1,0 +1,54 @@
+<Window x:Class="LichDay.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="Lịch dạy" Icon="calendar.ico" Width="900" Height="680" MinWidth="670" MinHeight="550"
+ WindowStartupLocation="CenterScreen" Background="#FFF6FA" Foreground="#542F40" FontSize="15" FontFamily="Segoe UI" UseLayoutRounding="True">
+ <Window.Resources>
+  <ResourceDictionary>
+   <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="Icons.xaml"/></ResourceDictionary.MergedDictionaries>
+   <Style TargetType="Button">
+    <Setter Property="Background" Value="#FCE3EE"/>
+    <Setter Property="Foreground" Value="#99315F"/>
+    <Setter Property="Padding" Value="10,7"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="Template">
+     <Setter.Value>
+      <ControlTemplate TargetType="Button">
+       <Border x:Name="Face" Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}" BorderThickness="1" BorderBrush="Transparent">
+        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+       </Border>
+       <ControlTemplate.Triggers>
+        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="BorderBrush" Value="#C95A8C"/></Trigger>
+        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Face" Property="BorderBrush" Value="#99315F"/></Trigger>
+        <Trigger Property="IsPressed" Value="True"><Setter TargetName="Face" Property="Opacity" Value=".65"/></Trigger>
+       </ControlTemplate.Triggers>
+      </ControlTemplate>
+     </Setter.Value>
+    </Setter>
+   </Style>
+   <Style TargetType="Path"><Setter Property="Fill" Value="#A83F70"/><Setter Property="Stretch" Value="Uniform"/><Setter Property="Width" Value="20"/><Setter Property="Height" Value="20"/></Style>
+  </ResourceDictionary>
+ </Window.Resources>
+ <Grid Margin="20,14">
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="34"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <DockPanel LastChildFill="False">
+   <Button Click="Settings" ToolTip="Cài đặt" AutomationProperties.Name="Cài đặt"><Path Data="{StaticResource settings-3-line}"/></Button>
+   <Button Click="About" ToolTip="Thông tin" AutomationProperties.Name="Thông tin" Margin="8,0"><Path Data="{StaticResource information-line}"/></Button>
+   <Button DockPanel.Dock="Right" Click="Today" Content="Hôm nay"/>
+  </DockPanel>
+  <Border Grid.Row="1" Margin="0,12,0,8" CornerRadius="9" Background="#FCE3EE" Padding="5">
+   <DockPanel>
+    <Button Click="Previous" AutomationProperties.Name="Tháng trước"><Path Data="{StaticResource arrow-left-s-line}"/></Button>
+    <Button DockPanel.Dock="Right" Click="Next" AutomationProperties.Name="Tháng sau"><Path Data="{StaticResource arrow-right-s-line}"/></Button>
+    <TextBlock Name="Month" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+   </DockPanel>
+  </Border>
+  <UniformGrid Grid.Row="2" Rows="1" Background="#F8E9F0" TextBlock.TextAlignment="Center" TextBlock.LineHeight="29">
+   <TextBlock>T2</TextBlock><TextBlock>T3</TextBlock><TextBlock>T4</TextBlock><TextBlock>T5</TextBlock><TextBlock>T6</TextBlock><TextBlock Foreground="#A83F70">T7</TextBlock><TextBlock Foreground="#B04347">CN</TextBlock>
+  </UniformGrid>
+  <UniformGrid Grid.Row="3" Columns="7" x:Name="Cells" x:FieldModifier="public" Background="#F0DCE5"/>
+  <UniformGrid Grid.Row="4" Rows="1" Margin="0,14,0,0" TextBlock.TextAlignment="Center" TextBlock.Foreground="#79596A">
+   <StackPanel><TextBlock>Số buổi</TextBlock><TextBlock x:Name="Count" x:FieldModifier="public" Foreground="#A33769" FontSize="19" FontWeight="SemiBold"/></StackPanel>
+   <StackPanel><TextBlock>Thu tháng này</TextBlock><TextBlock Name="Revenue" Foreground="#A33769" FontSize="19" FontWeight="SemiBold"/></StackPanel>
+   <StackPanel><TextBlock>Thu lũy kế</TextBlock><TextBlock Name="All" Foreground="#A33769" FontSize="19" FontWeight="SemiBold"/></StackPanel>
+  </UniformGrid>
+ </Grid>
+</Window>
